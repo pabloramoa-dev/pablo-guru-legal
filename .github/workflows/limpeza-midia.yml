@@ -1,4 +1,4 @@
-name: Limpeza de mídia temporária
+name: Auditoria de mídia temporária (sem exclusão)
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: pablo-guru-legal-limpeza
@@ -29,12 +29,10 @@ jobs:
             .github/workflows/limpeza-midia.yml
           sparse-checkout-cone-mode: false
 
-      - name: Remover mídia antiga sem baixar os vídeos
+      - name: Inventariar mídia antiga sem excluir
         run: |
           set -euo pipefail
-          limite=$(date -u -d "2 days ago" +%F)
-          git config user.name "pablo-guru"
-          git config user.email "pablo-guru@users.noreply.github.com"
+          limite=$(date -u -d "7 days ago" +%F)
 
           git ls-files 'midia/*' | while read -r arquivo; do
             nome=$(basename "$arquivo")
@@ -48,12 +46,8 @@ jobs:
                 ;;
             esac
             if [ -n "$data" ] && [[ "$data" < "$limite" ]]; then
-              git update-index --force-remove -- "$arquivo"
-              echo "removendo $arquivo"
+              echo "Revisar comprovante de publicação: $arquivo"
             fi
           done
 
-          git diff --cached --quiet && exit 0
-          git commit -q -m "Limpeza automática de mídia temporária"
-          for i in 1 2 3; do git pull --rebase && git push -q && exit 0; sleep 5; done
-          exit 1
+          echo "Sem recibos de publicação verificáveis, nenhuma mídia será removida."
