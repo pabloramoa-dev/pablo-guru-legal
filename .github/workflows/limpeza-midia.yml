@@ -6,8 +6,8 @@ on:
     paths:
       - "midia/**"
       - ".github/workflows/limpeza-midia.yml"
-  schedule:
-    - cron: "25 8 * * *"
+  # PAUSADO 2026-12-28: schedule:
+  # PAUSADO 2026-12-28: - cron: "25 8 * * *"
   workflow_dispatch:
 
 permissions:
